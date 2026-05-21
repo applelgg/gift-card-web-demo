@@ -1,0 +1,24 @@
+sources:
+- name: 36氪
+  url: https://36kr.com/feed
+  enabled: true
+- name: Solidot
+  url: https://www.solidot.org/index.rss
+  enabled: false
+- name: Hacker News
+  url: https://hnrss.org/frontpage
+  enabled: false
+keywords:
+- AI
+recipients:
+- applelgg@gmail.com
+smtp:
+  host: smtp.qq.com
+  port: 465
+  user: your-email@qq.com
+  password: ''
+  use_ssl: true
+  from_name: News Monitor
+polling:
+  interval_minutes: 5
+  max_entries_per_feed: 5

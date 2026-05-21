@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}推送历史 - News Push Service{% endblock %}
+
+{% block content %}
+<h1>推送历史</h1>
+
+<div class="card">
+    <form method="get" action="/history" style="margin-bottom: 16px;">
+        <label style="margin-right: 8px;">按来源筛选：</label>
+        <select name="source" onchange="this.form.submit()">
+            <option value="">全部</option>
+            {% for source_name in entries | map(attribute='source_name') | unique %}
+            <option value="{{ source_name }}" {% if current_source == source_name %}selected{% endif %}>{{ source_name }}</option>
+            {% endfor %}
+        </select>
+    </form>
+
+    {% if entries %}
+    <table>
+        <thead>
+            <tr>
+                <th>标题</th>
+                <th>来源</th>
+                <th>匹配关键词</th>
+                <th>发布时间</th>
+                <th>推送时间</th>
+                <th>状态</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for entry in entries %}
+            <tr>
+                <td><a href="{{ entry.link }}" target="_blank">{{ entry.title[:60] }}{% if entry.title | length > 60 %}...{% endif %}</a></td>
+                <td>{{ entry.source_name }}</td>
+                <td>{{ entry.matched_keywords }}</td>
+                <td>{{ entry.published_at or "未知" }}</td>
+                <td>{{ entry.pushed_at }}</td>
+                <td>
+                    <span class="badge {% if entry.status == 'sent' %}badge-on{% else %}badge-off{% endif %}">
+                        {{ "成功" if entry.status == 'sent' else "失败" }}
+                    </span>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p style="color: #999;">暂无推送记录</p>
+    {% endif %}
+</div>
+{% endblock %}

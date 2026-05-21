@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}RSS 源管理 - News Push Service{% endblock %}
+
+{% block content %}
+<h1>RSS 源管理</h1>
+
+<div class="card">
+    <h2>添加新源</h2>
+    <form method="post" action="/sources/add">
+        <div class="form-row">
+            <div class="form-group" style="flex: 1;">
+                <label>名称</label>
+                <input type="text" name="name" required placeholder="例：36氪">
+            </div>
+            <div class="form-group" style="flex: 3;">
+                <label>RSS URL</label>
+                <input type="url" name="url" required placeholder="例：https://36kr.com/feed">
+            </div>
+            <div class="form-group" style="display: flex; align-items: flex-end;">
+                <label style="display: flex; align-items: center; gap: 6px;">
+                    <input type="checkbox" name="enabled" checked> 启用
+                </label>
+            </div>
+            <div class="form-group" style="display: flex; align-items: flex-end;">
+                <button type="submit" class="btn btn-primary">添加</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="card" style="margin-top: 24px;">
+    <h2>已配置的 RSS 源</h2>
+    {% if sources %}
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>名称</th>
+                <th>URL</th>
+                <th>状态</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for source in sources %}
+            <tr>
+                <td>{{ loop.index0 }}</td>
+                <td>{{ source.name }}</td>
+                <td class="url-cell">{{ source.url[:80] }}{% if source.url | length > 80 %}...{% endif %}</td>
+                <td>
+                    <span class="badge {% if source.enabled %}badge-on{% else %}badge-off{% endif %}">
+                        {{ "启用" if source.enabled else "禁用" }}
+                    </span>
+                </td>
+                <td class="actions">
+                    <a href="/sources/toggle/{{ loop.index0 }}" class="btn btn-sm">
+                        {{ "禁用" if source.enabled else "启用" }}
+                    </a>
+                    <a href="/sources/delete/{{ loop.index0 }}"
+                       class="btn btn-sm btn-danger"
+                       onclick="return confirm('确定删除「{{ source.name }}」吗？')">删除</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p style="color: #999;">暂无 RSS 源，请添加</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}News Push Service{% endblock %}</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="brand">News Push</a>
+            <ul class="nav-links">
+                <li><a href="/">仪表盘</a></li>
+                <li><a href="/sources">RSS 源</a></li>
+                <li><a href="/history">推送历史</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="container" style="margin-top: 40px; padding: 20px 0; border-top: 1px solid #eee; color: #999; font-size: 13px;">
+        News Push Service &copy; 2026
+    </footer>
+</body>
+</html>
