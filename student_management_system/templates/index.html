@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>学生管理系统</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="container">
+    <h1>学生管理系统</h1>
+
+    <form id="student-form" class="card">
+      <input type="hidden" id="student-id" />
+      <div class="row">
+        <label for="name">姓名</label>
+        <input id="name" type="text" placeholder="请输入姓名" required />
+      </div>
+      <div class="row">
+        <label for="age">年龄</label>
+        <input id="age" type="number" min="1" max="120" placeholder="请输入年龄" required />
+      </div>
+      <div class="row">
+        <label for="grade">年级</label>
+        <input id="grade" type="text" placeholder="如：三年级" required />
+      </div>
+      <div class="row">
+        <label for="email">邮箱</label>
+        <input id="email" type="email" placeholder="可选" />
+      </div>
+      <div class="actions">
+        <button type="submit" id="submit-btn">新增学生</button>
+        <button type="button" id="cancel-btn" class="secondary hidden">取消编辑</button>
+      </div>
+    </form>
+
+    <div class="card">
+      <h2>学生列表</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>姓名</th>
+            <th>年龄</th>
+            <th>年级</th>
+            <th>邮箱</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="student-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const apiUrl = "/api/students";
+    const form = document.getElementById("student-form");
+    const idInput = document.getElementById("student-id");
+    const nameInput = document.getElementById("name");
+    const ageInput = document.getElementById("age");
+    const gradeInput = document.getElementById("grade");
+    const emailInput = document.getElementById("email");
+    const tbody = document.getElementById("student-tbody");
+    const submitBtn = document.getElementById("submit-btn");
+    const cancelBtn = document.getElementById("cancel-btn");
+
+    async function fetchStudents() {
+      const response = await fetch(apiUrl);
+      const data = await response.json();
+      renderTable(data);
+    }
+
+    function renderTable(students) {
+      tbody.innerHTML = "";
+      students.forEach((student) => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${student.id}</td>
+          <td>${student.name}</td>
+          <td>${student.age}</td>
+          <td>${student.grade}</td>
+          <td>${student.email || "-"}</td>
+          <td>
+            <button onclick="editStudent(${student.id}, '${student.name}', ${student.age}, '${student.grade}', '${student.email || ""}')">编辑</button>
+            <button class="danger" onclick="deleteStudent(${student.id})">删除</button>
+          </td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+
+    async function createStudent(payload) {
+      await fetch(apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+    }
+
+    async function updateStudent(id, payload) {
+      await fetch(`${apiUrl}/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+    }
+
+    async function deleteStudent(id) {
+      await fetch(`${apiUrl}/${id}`, { method: "DELETE" });
+      fetchStudents();
+    }
+
+    function resetForm() {
+      idInput.value = "";
+      form.reset();
+      submitBtn.textContent = "新增学生";
+      cancelBtn.classList.add("hidden");
+    }
+
+    function editStudent(id, name, age, grade, email) {
+      idInput.value = id;
+      nameInput.value = name;
+      ageInput.value = age;
+      gradeInput.value = grade;
+      emailInput.value = email;
+      submitBtn.textContent = "保存修改";
+      cancelBtn.classList.remove("hidden");
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const payload = {
+        name: nameInput.value.trim(),
+        age: Number(ageInput.value),
+        grade: gradeInput.value.trim(),
+        email: emailInput.value.trim() || null,
+      };
+
+      if (idInput.value) {
+        await updateStudent(idInput.value, payload);
+      } else {
+        await createStudent(payload);
+      }
+
+      resetForm();
+      fetchStudents();
+    });
+
+    cancelBtn.addEventListener("click", resetForm);
+    fetchStudents();
+  </script>
+</body>
+</html>
