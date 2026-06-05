@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Gift Card Trading Assistant</title>
+    <link rel="stylesheet" href="style.css?v=20260606">
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="workspace" aria-label="Gift card assistant workspace">
+        <header class="topbar">
+          <div>
+            <h1>Gift Card Trading Assistant</h1>
+            <p>Free checker tool simulation with human-reviewed WhatsApp drafts.</p>
+          </div>
+          <button class="ghost-button" id="resetBtn" type="button" title="Reset conversation">
+            Reset
+          </button>
+        </header>
+
+        <div class="layout">
+          <section class="conversation-panel" aria-label="Customer conversation">
+            <div class="panel-heading">
+              <h2>Customer Message</h2>
+              <span class="status-pill" id="workflowStatus">Waiting</span>
+            </div>
+
+            <div class="chat-log" id="chatLog" aria-live="polite"></div>
+
+            <form class="composer" id="messageForm">
+              <label for="customerMessage">Paste or type the latest customer message</label>
+              <textarea
+                id="customerMessage"
+                name="customerMessage"
+                rows="4"
+                placeholder="Example: 100 us apple"
+                autocomplete="off"
+              ></textarea>
+              <button class="primary-button" type="submit">Run assistant</button>
+            </form>
+          </section>
+
+          <section class="details-panel" aria-label="Assistant state and tools">
+            <div class="state-grid">
+              <article class="info-card">
+                <h2>Extracted Details</h2>
+                <dl class="details-list">
+                  <div><dt>Brand</dt><dd id="brandValue">-</dd></div>
+                  <div><dt>Card number</dt><dd id="cardValue">-</dd></div>
+                  <div><dt>PIN</dt><dd id="pinValue">-</dd></div>
+                  <div><dt>Amount hint</dt><dd id="amountValue">-</dd></div>
+                </dl>
+              </article>
+
+              <article class="info-card">
+                <h2>Tool Calls</h2>
+                <div class="tool-stack">
+                  <div class="tool-row" id="checkTool">
+                    <span class="tool-dot"></span>
+                    <div>
+                      <strong>check_gift_card</strong>
+                      <p>Requires brand, card number, and PIN.</p>
+                    </div>
+                  </div>
+                  <div class="tool-row" id="offerTool">
+                    <span class="tool-dot"></span>
+                    <div>
+                      <strong>calculate_offer</strong>
+                      <p>Runs only after a valid card check.</p>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <article class="draft-panel">
+              <div class="panel-heading">
+                <h2>WhatsApp Reply Draft</h2>
+                <span class="review-badge">Human review required</span>
+              </div>
+              <textarea id="replyDraft" rows="5" readonly placeholder="The assistant draft will appear here."></textarea>
+              <div class="draft-actions">
+                <button class="secondary-button" id="copyBtn" type="button">Copy draft</button>
+                <button class="secondary-button" id="confirmBtn" type="button">Mark reviewed</button>
+              </div>
+              <p class="guardrail-note" id="guardrailNote">
+                The assistant never promises payment and never sends messages automatically.
+              </p>
+            </article>
+
+            <article class="log-panel">
+              <h2>Execution Log</h2>
+              <pre id="executionLog">[]</pre>
+            </article>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <script src="app.js?v=20260606"></script>
+  </body>
+</html>
